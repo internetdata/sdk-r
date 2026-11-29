@@ -1,20 +1,27 @@
 # The shared corpus every SDK of this API answers identically.
 
-test_that("every errors case is classified as the corpus says, and sent as often", {
+test_that("every errors case is classified as the corpus says, and sent as often, on an address, an AS and a domain", {
+    calls <- list(
+        lookup = function(client) client$lookup("8.8.8.8"),
+        lookup_asn = function(client) client$lookup_asn(15169),
+        lookup_domain = function(client) client$lookup_domain("example.com"))
     for (case in corpus()$errors) {
-        script(list(status = case$status, headers = case$headers, body = case$body))
-        e <- caught(test_client(retries = 0, cache_size = 0)$lookup("8.8.8.8"))
-        expect_s3_class(e, "internetdata_error")
-        expect_identical(e$kind, case$expect$kind, label = case$name)
-        expect_identical(e$retryable, case$expect$retryable, label = case$name)
-        expect_identical(e$status, as.integer(case$status), label = case$name)
-        if (!is.null(case$expect$message)) {
-            expect_identical(conditionMessage(e), case$expect$message, label = case$name)
+        for (call in names(calls)) {
+            label <- paste(case$name, call)
+            script(list(status = case$status, headers = case$headers, body = case$body))
+            e <- caught(calls[[call]](test_client(retries = 0, cache_size = 0)))
+            expect_s3_class(e, "internetdata_error")
+            expect_identical(e$kind, case$expect$kind, label = label)
+            expect_identical(e$retryable, case$expect$retryable, label = label)
+            expect_identical(e$status, as.integer(case$status), label = label)
+            if (!is.null(case$expect$message)) {
+                expect_identical(conditionMessage(e), case$expect$message, label = label)
+            }
+            if (!is.null(case$expect$retryAfterSeconds)) {
+                expect_equal(e$retry_after, case$expect$retryAfterSeconds, label = label)
+            }
+            expect_length(served(), 1)
         }
-        if (!is.null(case$expect$retryAfterSeconds)) {
-            expect_equal(e$retry_after, case$expect$retryAfterSeconds, label = case$name)
-        }
-        expect_length(served(), 1)
     }
 })
 

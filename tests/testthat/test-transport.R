@@ -161,9 +161,10 @@ test_that("a 2xx no call can read is a retried server_error carrying the status"
     }
 })
 
-test_that("a keyless answer without the paid flags or asn$type is read, as a lookup, my_ip and a batch entry", {
+test_that("a keyless answer without the paid flags, asn$type, company or abuse is read, as a lookup, my_ip and a batch entry", {
     lean <- answer_body("8.8.8.8")
     expect_false(any(paid_flags %in% names(lean)))
+    expect_false(any(names(paid_objects) %in% names(lean)))
     expect_false("type" %in% names(lean$asn))
     for (call in c("lookup", "my_ip", "lookup_batch")) {
         if (call == "lookup_batch") {
@@ -181,6 +182,8 @@ test_that("a keyless answer without the paid flags or asn$type is read, as a loo
         expect_identical(names(result), names(lean), label = call)
         expect_false(any(paid_flags %in% names(result)), label = call)
         expect_null(result$asn$type, label = call)
+        expect_null(result$company, label = call)
+        expect_null(result$abuse, label = call)
         expect_identical(result$asn$asn, 15169L, label = call)
         expect_length(served(), 1)
     }
@@ -188,10 +191,13 @@ test_that("a keyless answer without the paid flags or asn$type is read, as a loo
     paid <- answer_body("8.8.8.8")
     paid[paid_flags] <- FALSE
     paid$asn$type <- "hosting"
+    paid[names(paid_objects)] <- paid_objects
     script(list(status = 200, body = paid))
     result <- test_client(cache_size = 0)$lookup("8.8.8.8")
     for (flag in paid_flags) expect_false(result[[flag]], label = flag)
     expect_identical(result$asn$type, "hosting")
+    expect_identical(result$company, paid_objects$company)
+    expect_identical(result$abuse, paid_objects$abuse)
 })
 
 test_that("a domain's hosting rows are read without asn$type", {
@@ -241,6 +247,46 @@ test_that("a paid flag or asn$type that is present and null or of the wrong type
             expect_identical(e$status, 200L, label = paste(call, "asn$type", deparse(bad)))
             expect_match(conditionMessage(e), "$asn$type is ", fixed = TRUE,
                 label = paste(call, "asn$type", deparse(bad)))
+        }
+    }
+})
+
+test_that("company and abuse that are present and null, of the wrong type or missing their own members are still refused", {
+    refused <- function(body, call) {
+        if (call == "lookup") {
+            script(list(status = 200, body = body))
+            caught(test_client(retries = 0, cache_size = 0)$lookup("8.8.8.8"))
+        } else {
+            script(list(status = 200, body = list(results = list(`8.8.8.8` = body),
+                errors = structure(list(), names = character(0)))))
+            r <- test_client(retries = 0, cache_size = 0)$lookup_batch("8.8.8.8")[["8.8.8.8"]]
+            if (inherits(r, "internetdata_error")) r else NULL
+        }
+    }
+    own_members <- list(company = c("name", "domain"), abuse = "email")
+    for (call in c("lookup", "lookup_batch")) {
+        for (object in names(paid_objects)) {
+            for (bad in list(NULL, "x", 1L, TRUE, list())) {
+                body <- answer_body("8.8.8.8")
+                body[object] <- list(bad)
+                e <- refused(body, call)
+                label <- paste(call, object, deparse(bad))
+                expect_s3_class(e, "internetdata_server_error")
+                expect_identical(e$status, 200L, label = label)
+                expect_match(conditionMessage(e), paste0("$", object, " is "), fixed = TRUE,
+                    label = label)
+            }
+            # A present object still has its own required members.
+            for (member in own_members[[object]]) {
+                body <- answer_body("8.8.8.8")
+                body[[object]] <- paid_objects[[object]]
+                body[[object]][[member]] <- NULL
+                e <- refused(body, call)
+                label <- paste(call, object, "without", member)
+                expect_s3_class(e, "internetdata_server_error")
+                expect_match(conditionMessage(e), paste0("$", object, " has no ", member),
+                    fixed = TRUE, label = label)
+            }
         }
     }
 })
