@@ -9,7 +9,7 @@
       "url": "https://internetdata.io"
     },
     "termsOfService": "https://internetdata.io/terms",
-    "version": "2026.11.28"
+    "version": "2026.11.29"
   },
   "servers": [
     {
@@ -538,7 +538,7 @@
           "Account"
         ],
         "summary": "Identity",
-        "description": "The identity behind this credential: what it is, the organization it is\nscoped to, and the scopes it currently holds.\n\n`user` is present for an OAuth token and absent for an API key, which\nhas an organization but no person behind it. `credential.kind` says\nwhich you are holding, so a client can branch without guessing from a\nmissing field.\n\nNarrower than what the console shows its own user on purpose: an\nintegration needs a name to display and an organization to address, not\na profile. The `scopes` array is what the credential may do right now,\nso a client can render its own capabilities rather than discovering\nthem from a 403.\n\nNeeds the `account.read` scope.\n",
+        "description": "The identity behind this credential: what it is, the organization it is\nscoped to, and the scopes it currently holds.\n\n`user` is the person the token acts for, and `credential.kind` reads\n`oauth`. An API key holds no account-management scope, so this\nendpoint answers a key with `403` rather than an identity.\n\nNarrower than what the console shows its own user on purpose: an\nintegration needs a name to display and an organization to address, not\na profile. The `scopes` array is what the credential may do right now,\nso a client can render its own capabilities rather than discovering\nthem from a 403.\n\nNeeds the `account.read` scope.\n",
         "security": [
           {
             "BearerAuth": []
@@ -557,6 +557,10 @@
                     "summary": "A token granted read access",
                     "value": {
                       "rc": "SUCCESS",
+                      "credential": {
+                        "kind": "oauth",
+                        "id": null
+                      },
                       "user": {
                         "id": "3d86d1ef-f70b-4063-a3b8-f69605a8fc57",
                         "fullname": "Ada Lovelace",
@@ -636,7 +640,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountRc"
+                  "$ref": "#/components/schemas/AccountOrgMembers"
                 }
               }
             }
@@ -1360,7 +1364,7 @@
                         "total": 0,
                         "domains": []
                       },
-                      "trial_expired": false
+                      "cap_reached": false
                     }
                   },
                   "freeKeyCore": {
@@ -1394,7 +1398,7 @@
                         "rpki_status": "not_found"
                       },
                       "hostname": "",
-                      "trial_expired": true
+                      "cap_reached": true
                     }
                   },
                   "paid": {
@@ -4141,6 +4145,9 @@
           "rc": {
             "type": "string"
           },
+          "credential": {
+            "$ref": "#/components/schemas/AccountCredential"
+          },
           "user": {
             "$ref": "#/components/schemas/AccountUser"
           },
@@ -4160,6 +4167,29 @@
           "user",
           "org",
           "scopes"
+        ]
+      },
+      "AccountCredential": {
+        "type": "object",
+        "description": "The kind of credential that made the call.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "oauth",
+              "apikey"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The key's ID for an API key; null for a token."
+          }
+        },
+        "required": [
+          "kind",
+          "id"
         ]
       },
       "AccountUser": {
@@ -4226,6 +4256,72 @@
         },
         "required": [
           "id"
+        ]
+      },
+      "AccountOrgMembers": {
+        "type": "object",
+        "properties": {
+          "rc": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "description": "Every member of the organization, the longest-standing first.",
+            "items": {
+              "$ref": "#/components/schemas/AccountOrgMember"
+            }
+          }
+        },
+        "required": [
+          "rc",
+          "members"
+        ]
+      },
+      "AccountOrgMember": {
+        "type": "object",
+        "properties": {
+          "member_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The membership itself, distinct from the person's account."
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The member's account."
+          },
+          "fullname": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "description": "The member's primary address."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The member's roles in this organization."
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When they joined the organization."
+          },
+          "is_owner": {
+            "type": "boolean",
+            "description": "Whether they own the organization."
+          }
+        },
+        "required": [
+          "member_id",
+          "user_id",
+          "roles",
+          "created"
         ]
       },
       "ApikeyList": {
@@ -4950,13 +5046,9 @@
             ],
             "description": "When the request sent `user_agent`, with every field, the agent it names and whether this address bears it out. Absent otherwise."
           },
-          "trial_expired": {
-            "type": "boolean",
-            "description": "On every answer to a key on the free plan, and on no other: `false` while its organization's lookups of the UTC day answer every field, `true` once those are used up and the answer has the basics."
-          },
           "cap_reached": {
             "type": "boolean",
-            "description": "On every answer to a key on a paid plan, and on no other: `false` while the answer has every field, `true` once its organization's overage cap is reached and the answer has the basics. Lookups answered past the cap are not billed; raising or removing the cap in Billing turns it `false` again."
+            "description": "On every answer to a key, and on no other: `false` while the answer has every field, `true` once its organization's allowance is used and the answer has the basics: a free-plan key's full answers for the UTC day, or a paid key's quota or overage cap. A paid key's lookups answered past it are not billed, and raising or removing the cap in Billing turns it `false` again."
           }
         },
         "required": [
@@ -5879,13 +5971,9 @@
           "hosted_domains": {
             "$ref": "#/components/schemas/AsnHostedDomains"
           },
-          "trial_expired": {
-            "type": "boolean",
-            "description": "On every answer to a key on the free plan, and on no other: `false` while its organization's lookups of the UTC day answer every field, `true` once those are used up and the answer has the basics."
-          },
           "cap_reached": {
             "type": "boolean",
-            "description": "On every answer to a key on a paid plan, and on no other: `false` while the answer has every field, `true` once its organization's overage cap is reached and the answer has the basics. Lookups answered past the cap are not billed; raising or removing the cap in Billing turns it `false` again."
+            "description": "On every answer to a key, and on no other: `false` while the answer has every field, `true` once its organization's allowance is used and the answer has the basics: a free-plan key's full answers for the UTC day, or a paid key's quota or overage cap. A paid key's lookups answered past it are not billed, and raising or removing the cap in Billing turns it `false` again."
           }
         },
         "required": [
@@ -6012,13 +6100,9 @@
           "backlinks": {
             "$ref": "#/components/schemas/DomainBacklinks"
           },
-          "trial_expired": {
-            "type": "boolean",
-            "description": "On every answer to a key on the free plan, and on no other: `false` while its organization's lookups of the UTC day answer every field, `true` once those are used up and the answer has the basics."
-          },
           "cap_reached": {
             "type": "boolean",
-            "description": "On every answer to a key on a paid plan, and on no other: `false` while the answer has every field, `true` once its organization's overage cap is reached and the answer has the basics. Lookups answered past the cap are not billed; raising or removing the cap in Billing turns it `false` again."
+            "description": "On every answer to a key, and on no other: `false` while the answer has every field, `true` once its organization's allowance is used and the answer has the basics: a free-plan key's full answers for the UTC day, or a paid key's quota or overage cap. A paid key's lookups answered past it are not billed, and raising or removing the cap in Billing turns it `false` again."
           }
         },
         "required": [
