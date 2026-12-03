@@ -230,8 +230,9 @@ details <- c("vpn", "tor", "relay", "resproxy", "dcproxy", "mobproxy", "pubproxy
 
 # A reserved address is answered here, never sent, in the shape the API answers one on a paid plan:
 # every flag false, every detail empty (web's list empty), location, asn, company, abuse, whois and
-# rwhois with every key empty, and no hosted domains. On a lower plan it carries more members than a
-# served answer, so a caller must not infer a plan from it.
+# rwhois with every key empty, and no reverse IP domains (reverse_ip, and its deprecated twin
+# hosted_domains). On a lower plan it carries more members than a served answer, so a caller must
+# not infer a plan from it.
 bogon_result <- function(ip) {
     empty <- stats::setNames(list(), character(0))
     blank <- function(...) {
@@ -259,6 +260,7 @@ bogon_result <- function(ip) {
             whois = c(blank("id", "name", "org", "country", "status", "source", "domain", "abuse_email"),
                 list(asn = 0L)),
             rwhois = blank("id", "name", "country", "source", "domain", "abuse_email"),
+            reverse_ip = list(total = 0L, domains = list()),
             hosted_domains = list(total = 0L, domains = list())
         )
     )
