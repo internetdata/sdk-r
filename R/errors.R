@@ -40,7 +40,7 @@ error_from_response <- function(status, retry_after_header, body_text) {
     }
     if (status == 429) {
         # A 429 carrying Retry-After is a throttle worth retrying; one without it is a spent
-        # allowance, and the header is the only thing that separates the two.
+        # quota, and the header is the only thing that separates the two.
         if (is.null(retry_after_header)) {
             return(vpnd_error("quota_exceeded", message, status))
         }
