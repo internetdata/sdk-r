@@ -120,7 +120,7 @@ The timeout is in seconds and applies to each attempt, body included, so a retri
 
 ### Absent is not false
 
-The basics leave out `is_vpn`, the four proxy flags, `is_hosting`, `is_cdn`, `is_bot`, `is_carrier`, `is_satellite` and the five service flags (`is_ssh`, `is_smtp`, `is_web`, `is_dns_resolver` and `is_bittorrent`), the detail behind every flag but Tor's and relay's, the Whois records, `reverse_ip` (and `hosted_domains`, its deprecated name), `company`, `abuse` and `asn$type`, and inside `location` the city, region and coordinates. `cap_reached` is `FALSE` on every answer: a key past its organization's quota, or a paid key's overage cap, is refused with a `429` rather than answered, and the member stays for the clients that read it. A member the answer leaves out is absent from the list, never `FALSE`:
+The basics leave out `is_vpn`, the five proxy flags, `is_hosting`, `is_cdn`, `is_bot`, `is_carrier`, `is_satellite` and the five service flags (`is_ssh`, `is_smtp`, `is_web`, `is_dns_resolver` and `is_bittorrent`), the detail behind every flag but Tor's and relay's, the Whois records, `reverse_ip` (and `hosted_domains`, its deprecated name), `company`, `abuse` and `asn$type`, and inside `location` the city, region and coordinates. `cap_reached` is `FALSE` on every answer: a key past its organization's quota, or a paid key's overage cap, is refused with a `429` rather than answered, and the member stays for the clients that read it. A member the answer leaves out is absent from the list, never `FALSE`:
 
 ```r
 isTRUE(answer$is_vpn)  # when you only want the flag
