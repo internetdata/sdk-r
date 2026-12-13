@@ -27,7 +27,7 @@ answer$location$country  # "AT"
 answer$asn$name          # "M247 Europe SRL"
 ```
 
-The answer is the API's JSON as a list, and a member the API adds later simply appears in it.
+The answer is the API's JSON as a list, and a member the API adds later appears in it.
 
 ### Every field
 
