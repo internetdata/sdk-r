@@ -15,7 +15,7 @@ Requires R 4.1 or newer. [curl](https://cran.r-project.org/package=curl) and [js
 
 ## Usage
 
-**Start with a free API key**, no card needed: create one in the [console](https://app.internetdata.io) and pass it in. A free key answers the basics on its organization's quota: the Tor, relay and anycast flags, the hostname, `location` to the country and `asn` without its `type`, an AS's registry row, and a domain's registration and record-type flags. Past the quota, each lookup fails with `quota_exceeded` until the quota resets. The Data plan answers every field, the company and its abuse contact, the VPN and proxy flags, the city, WHOIS, the services and a domain's records among them, at the volume you need ([pricing](https://internetdata.io/pricing)).
+**Start with a free API key**, no card needed: create one in the [console](https://app.internetdata.io) and pass it in. A free key answers the basics on its organization's quota: the Tor, relay and anycast flags, the hostname, `location` to the country and `asn` without its `type`, an AS's registry row, and a domain's registration and record-type flags. Past the quota, each lookup fails with `quota_exceeded` until the quota resets. A paid plan answers more, the company and its abuse contact, the VPN and proxy flags, the city, WHOIS, the services and a domain's records among them, at the volume you need ([pricing](https://internetdata.io/pricing)).
 
 ```r
 library(internetdata)
@@ -29,17 +29,19 @@ answer$asn$name          # "M247 Europe SRL"
 
 The answer is the API's JSON as a list, and a member the API adds later appears in it.
 
-### Every field
+### A paid plan's fields
 
-The Data plan answers every field: the VPN, proxy, hosting and CDN flags, the detail behind each flag (`bot` names whose bot uses the address), the city, the company and its abuse contact, the Whois records and more.
+A paid plan answers more: the VPN, proxy, hosting and CDN flags, the detail behind each flag (`bot` names whose bot uses the address), the city, the company and its abuse contact, the Whois records and more, each on a plan that includes it.
 
 ```r
 answer <- client$lookup("146.70.116.130")
-answer$is_vpn         # TRUE, on the Data plan
-answer$vpn$provider   # "mullvad", on the Data plan
-answer$location$city  # "Vienna", on the Data plan
-answer$company$name   # who uses the address, on the Data plan
+answer$is_vpn         # TRUE, on a paid plan
+answer$vpn$provider   # "mullvad", on a paid plan
+answer$location$city  # "Vienna", on a paid plan
+answer$company$name   # who uses the address, on a paid plan that includes it
 ```
+
+A member your plan does not include is absent from the answer, the company among them, so check before reading into one.
 
 ### AS numbers and domains
 
@@ -48,7 +50,7 @@ client$lookup_asn(9009)$name                 # "M247 Europe SRL"
 client$lookup_domain("example.com")$has_mx   # TRUE
 ```
 
-The basics answer an AS's registration, and whether a domain is registered and which record types it has. The Data plan adds the AS's Whois record, prefixes, rank, Tier 1 flag, upstreams, peers, downstreams and hosted domains, and the domain's records, the network announcing each of its addresses, the other domains on its first IPv4 address, IP ranges, whether it is disposable, what its home page says and links to, and the domains whose home page redirects or links to it. Neither is cached or batched.
+The basics answer an AS's registration, and whether a domain is registered and which record types it has. A paid plan adds more, each on a plan that includes it: the AS's Whois record, prefixes, rank, Tier 1 flag, upstreams, peers, downstreams and hosted domains, and the domain's records, the network announcing each of its addresses, the other domains on its first IPv4 address, IP ranges, whether it is disposable, what its home page says and links to, and the domains whose home page redirects or links to it. Neither is cached or batched.
 
 ### Your own address
 
@@ -62,8 +64,8 @@ Same answer `lookup` would give for that address, and the same cost against your
 
 ```r
 account <- client$my_entitlement()
-account$plan$key         # "data_4"
-account$plan$name        # "Data", the name to show
+account$plan$key         # the plan's key, never renamed
+account$plan$name        # the name to show
 account$usage$requests   # 580
 account$usage$window_end # when the quota resets
 ```
