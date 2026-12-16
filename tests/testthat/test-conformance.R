@@ -92,11 +92,17 @@ test_that("a bogon is answered locally in the widest shape", {
     expect_identical(result$ip, "10.0.0.1")
     for (flag in unlist(shape$flagsFalse)) expect_false(result[[flag]], label = flag)
     for (detail in unlist(shape$emptyObjects)) expect_length(result[[detail]], 0)
-    # Every member of the API's own bogon answer, each of the same JSON type and value.
-    for (member in names(shape$answer)) {
-        expect_identical(result[[member]], shape$answer[[member]], label = member)
+    # Every member of the API's own bogon answer, each of the same JSON type and value, and the
+    # corpus's `answer` leaves out is_place and place, which its flagsFalse and emptyObjects name.
+    answer <- shape$answer
+    for (flag in setdiff(unlist(shape$flagsFalse), names(answer))) answer[[flag]] <- FALSE
+    for (detail in setdiff(unlist(shape$emptyObjects), names(answer))) {
+        answer[detail] <- list(stats::setNames(list(), character(0)))
     }
-    expect_setequal(names(result), c("ip", names(shape$answer)))
+    for (member in names(answer)) {
+        expect_identical(result[[member]], answer[[member]], label = member)
+    }
+    expect_setequal(names(result), c("ip", names(answer)))
 })
 
 test_that("a batch collapses duplicates, answers bogons locally and keys by address", {
