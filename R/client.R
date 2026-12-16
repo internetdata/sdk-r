@@ -224,10 +224,10 @@ batch_entry <- function(json, address, state) {
 
 flags <- c("is_vpn", "is_tor", "is_relay", "is_resproxy", "is_dcproxy", "is_mobproxy",
     "is_ispproxy", "is_pubproxy", "is_hosting", "is_cdn", "is_bot", "is_anycast", "is_carrier",
-    "is_satellite", "is_ssh", "is_smtp", "is_web", "is_dns_resolver", "is_bittorrent")
+    "is_satellite", "is_ssh", "is_smtp", "is_web", "is_dns_resolver", "is_bittorrent", "is_place")
 details <- c("vpn", "tor", "relay", "resproxy", "dcproxy", "mobproxy", "ispproxy", "pubproxy",
     "hosting", "cdn", "bot", "carrier", "satellite", "ssh", "smtp", "web", "dns_resolver",
-    "bittorrent")
+    "bittorrent", "place")
 
 # A reserved address is answered here, never sent, in the widest shape the API answers in: every
 # flag false, every detail empty (web's list empty), location, asn, company, abuse, whois and
