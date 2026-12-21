@@ -1,9 +1,9 @@
-# [<img src="https://s3.internetdata.io/internetdata-public/brand/mark.svg" alt="InternetData" height="28"/>](https://internetdata.io/) InternetData R Client Library
+# [<img src="https://s3.internetdata.io/internetdata-public/brand/mark.svg" alt="InternetData" height="28"/>](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=sdk-r) InternetData R Client Library
 
 [![CRAN](https://www.r-pkg.org/badges/version/internetdata)](https://cran.r-project.org/package=internetdata)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/internetdata/sdk-r/blob/main/LICENSE.md)
 
-The official R client library for the [InternetData](https://internetdata.io) API.
+The official R client library for the [InternetData](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=sdk-r) API.
 
 ## Getting Started
 
@@ -15,7 +15,7 @@ Requires R 4.1 or newer. [curl](https://cran.r-project.org/package=curl) and [js
 
 ## Usage
 
-**Start with a free API key**, no card needed: create one in the [console](https://app.internetdata.io) and pass it in. A free key answers the basics on its organization's quota: the Tor, relay and anycast flags, the hostname, `location` to the country and `asn` without its `type`, an AS's registry row, and a domain's registration and record-type flags. Past the quota, each lookup fails with `quota_exceeded` until the quota resets. A paid plan answers more, the company and its abuse contact, the VPN and proxy flags, the city, WHOIS, the services and a domain's records among them, at the volume you need ([pricing](https://internetdata.io/pricing)).
+**Start with a free API key**, no card needed: create one in the [console](https://app.internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=sdk-r) and pass it in. A free key answers the basics on its organization's quota: the Tor, relay and anycast flags, the hostname, `location` to the country and `asn` without its `type`, an AS's registry row, and a domain's registration and record-type flags. Past the quota, each lookup fails with `quota_exceeded` until the quota resets. A paid plan answers more, the company and its abuse contact, the VPN and proxy flags, the city, WHOIS, the services and a domain's records among them, at the volume you need ([pricing](https://internetdata.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=sdk-r)).
 
 ```r
 library(internetdata)
@@ -131,7 +131,7 @@ is.null(answer$is_vpn) # in the basics: not in this answer
 
 ## Documentation
 
-The API reference is at [docs.internetdata.io](https://docs.internetdata.io), and `?internetdata_client` documents every option.
+The API reference is at [docs.internetdata.io](https://docs.internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=sdk-r), and `?internetdata_client` documents every option.
 
 ## Other Libraries
 
@@ -141,7 +141,7 @@ There are official InternetData client libraries available for many languages in
 
 Geolocation, anonymity, ownership, network, service and domain data for any IP address, AS or domain, by API or as databases you download.
 
-[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.internetdata.io/internetdata-public/brand/logo-dark.svg"><img src="https://s3.internetdata.io/internetdata-public/brand/logo.svg" alt="InternetData" height="40"/></picture>](https://internetdata.io/)
+[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.internetdata.io/internetdata-public/brand/logo-dark.svg"><img src="https://s3.internetdata.io/internetdata-public/brand/logo.svg" alt="InternetData" height="40"/></picture>](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=sdk-r)
 
 ## License
 
