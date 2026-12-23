@@ -94,7 +94,7 @@ is_bogon("10.0.0.1")  # TRUE
 is_bogon("8.8.8.8")   # FALSE
 ```
 
-An IPv4-mapped IPv6 address is read as the IPv4 address it carries, and an IPv6 address with a zone (`fe80::1%eth0`) is judged without it.
+An IPv4-mapped IPv6 address is read as the IPv4 address it carries, and an IPv6 address with a zone (`fe80::1%eth0`) is judged without it. Every spelling of an IPv6 address is one address: one request and one cache entry, while a batch keys each answer by the address as you passed it.
 
 ### Errors
 
