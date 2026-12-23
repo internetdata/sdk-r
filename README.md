@@ -108,7 +108,7 @@ tryCatch(client$lookup("146.70.116.130"), internetdata_error = function(e) {
 
 `kind` is one of `bad_request`, `unauthorized`, `forbidden`, `rate_limited`, `quota_exceeded`, `server_error` or `network`, and each is also a class of its own (`internetdata_rate_limited`).
 
-`rate_limited` and `quota_exceeded` both arrive as HTTP 429 and are not the same thing: a rate limit passes if you wait, while `quota_exceeded` is a `429` without `Retry-After`: the organization's quota is spent (or a paid key's overage cap is reached) and it lasts until the quota resets. The library retries rate limits for you, and server and network failures, but never a spent quota or anything else you sent. It waits the `Retry-After` the API sent, or its own backoff from 250 ms when that is past about 24.8 days.
+`rate_limited` and `quota_exceeded` both arrive as HTTP 429 and are not the same thing: a rate limit passes if you wait, while `quota_exceeded` is a `429` without `Retry-After`: a spent quota, the organization's (or a paid key's overage cap), or with no key the address's own. It lasts until the quota resets. The library retries rate limits for you, and server and network failures, but never a spent quota or anything else you sent. It waits the `Retry-After` the API sent, or its own backoff from 250 ms when that is past about 24.8 days.
 
 ### Timeouts and retries
 
