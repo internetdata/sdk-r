@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.1 - unreleased
+
+### Fixes
+
+- Cache: one entry for every spelling of an IPv6 address ([`56ab1a4`](https://github.com/internetdata/sdk-r/commit/56ab1a4dbe3ef02a5c270c4258ffd0592fb9e6b3))
+- Answer a zoned bogon under the address as you passed it ([`046d322`](https://github.com/internetdata/sdk-r/commit/046d322f24d8f97410f720926c6c7d530e757005))
+
 ## 1.0.0 - 2026-11-19
 
 ### Features
