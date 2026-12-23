@@ -18,7 +18,10 @@ parse_ipv4 <- function(s) {
 }
 
 parse_ipv6 <- function(s) {
-    s <- sub("%.*$", "", s)
+    # A zone (`fe80::1%eth0`) names the interface a link-local peer came through and is no part
+    # of the address. A "%" with nothing after it is no zone, and a "/" makes the text a prefix:
+    # both are left whole, and so are no address.
+    s <- sub("%[^/]+$", "", s)
     if (!grepl("^[0-9A-Fa-f:.]+$", s) || lengths(regmatches(s, gregexpr("::", s))) > 1) {
         return(NULL)
     }
@@ -72,6 +75,15 @@ unmap_ip <- function(s) {
         return(paste(bytes[13:16], collapse = "."))
     }
     s
+}
+
+# The text a lookup of `s` sends: the IPv4 address an IPv4-mapped address carries, and anything
+# else as given. So is a zoned bogon, whose local answer carries that text, whatever it maps.
+carried_ip <- function(s) {
+    if (grepl("%", s, fixed = TRUE) && is_bogon(s)) {
+        return(s)
+    }
+    unmap_ip(s)
 }
 
 parse_cidr <- function(cidr) {
