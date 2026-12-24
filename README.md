@@ -5,6 +5,8 @@
 
 The official R client library for the [InternetData](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=sdk-r) API.
 
+It tells you what the API says about an IP address, an AS or a domain: where it is, who runs it, whether it is a VPN, proxy, Tor node or hosting server, and what it serves.
+
 ## Getting Started
 
 ```r
