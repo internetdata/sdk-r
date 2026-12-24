@@ -25,6 +25,10 @@ parse_ipv6 <- function(s) {
     if (!grepl("^[0-9A-Fa-f:.]+$", s) || lengths(regmatches(s, gregexpr("::", s))) > 1) {
         return(NULL)
     }
+    # strsplit() drops an empty last group, so `::1:` would read as `::1`.
+    if (grepl("[^:]:$", s)) {
+        return(NULL)
+    }
     tail_v4 <- NULL
     if (grepl(".", s, fixed = TRUE)) {
         last <- sub("^.*:", "", s)
