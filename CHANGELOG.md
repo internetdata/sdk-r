@@ -8,6 +8,7 @@ What each release changed for you, newest first. Each line is a commit's summary
 
 - Cache: one entry for every spelling of an IPv6 address ([`56ab1a4`](https://github.com/internetdata/sdk-r/commit/56ab1a4dbe3ef02a5c270c4258ffd0592fb9e6b3))
 - Answer a zoned bogon under the address as you passed it ([`046d322`](https://github.com/internetdata/sdk-r/commit/046d322f24d8f97410f720926c6c7d530e757005))
+- Read an IPv6 address ending in a single colon, such as `::1:`, as no address ([`cf69d33`](https://github.com/internetdata/sdk-r/commit/cf69d33b58e75e6006ab3db0e4d4b013ddcda682))
 
 ## 1.0.0 - 2026-11-19
 
