@@ -12,6 +12,8 @@ What each release changed for you, newest first. Each line is a commit's summary
 
 ### Fixes
 
+- Give a blank line in a batch its own error, not fail the whole batch ([`df0be57`](https://github.com/internetdata/sdk-r/commit/df0be57b07e7ec795c8670113e5dfb2e5f980a98))
+- Refuse a lookup of text that is no IP address ([`12bc153`](https://github.com/internetdata/sdk-r/commit/12bc153a76f6d98583e7be461cdc908dd0fb623c))
 - Cache: one entry for every spelling of an IPv6 address ([`56ab1a4`](https://github.com/internetdata/sdk-r/commit/56ab1a4dbe3ef02a5c270c4258ffd0592fb9e6b3))
 - Answer a zoned bogon under the address as you passed it ([`046d322`](https://github.com/internetdata/sdk-r/commit/046d322f24d8f97410f720926c6c7d530e757005))
 - Read an IPv6 address ending in a single colon, such as `::1:`, as no address ([`cf69d33`](https://github.com/internetdata/sdk-r/commit/cf69d33b58e75e6006ab3db0e4d4b013ddcda682))
