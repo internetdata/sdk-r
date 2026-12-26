@@ -31,9 +31,10 @@ A reserved address is answered locally, with \code{is_bogon} \code{TRUE}. Text t
 is refused as \code{bad_request}, with nothing sent: an AS is \code{lookup_asn}'s, and a domain
 \code{lookup_domain}'s.}
 \item{\code{lookup_batch(ips, concurrency = NULL, timeout = NULL, retries = NULL)}}{A named
-list, one entry per distinct address, in input order. An address that failed holds its
-\code{internetdata_error} rather than failing the batch. Any number of addresses is sent in chunks
-of 1000.}
+list, one entry per distinct address, in input order. \code{ips} is a character vector or a list. An
+address that failed holds its \code{internetdata_error} rather than failing the batch. So does an
+empty string, \code{NA} or a value that is no string, which is not sent; a value that is no string is
+under \code{NA}. Any number of addresses is sent in chunks of 1000.}
 \item{\code{lookup_asn(asn, timeout = NULL, retries = NULL)}}{What the API knows about one
 autonomous system, by its number: its registration on every plan, and on a paid plan more, by what
 the plan includes: its Whois record, prefixes, rank and neighbors. Sent as given and not cached.}
