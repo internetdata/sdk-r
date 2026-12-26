@@ -27,7 +27,9 @@ per retry.}
 A \code{internetdata_client}: a list of functions.
 \describe{
 \item{\code{lookup(ip, timeout = NULL, retries = NULL)}}{The answer for one address, as a list.
-A reserved address is answered locally, with \code{is_bogon} \code{TRUE}.}
+A reserved address is answered locally, with \code{is_bogon} \code{TRUE}. Text that is no IP address
+is refused as \code{bad_request}, with nothing sent: an AS is \code{lookup_asn}'s, and a domain
+\code{lookup_domain}'s.}
 \item{\code{lookup_batch(ips, concurrency = NULL, timeout = NULL, retries = NULL)}}{A named
 list, one entry per distinct address, in input order. An address that failed holds its
 \code{internetdata_error} rather than failing the batch. Any number of addresses is sent in chunks

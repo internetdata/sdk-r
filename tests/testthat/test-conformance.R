@@ -68,6 +68,53 @@ test_that("is_bogon agrees with every corpus claim", {
     }
 })
 
+test_that("text that is no address is refused, with nothing sent and never repeated", {
+    section <- corpus()$notAddresses
+    expect_gt(length(section$texts), 0)
+    # Beside the corpus's: a trailing newline, bytes their encoding cannot read, and texts longer
+    # than R can key a cache by, one of them a zoned public address.
+    own <- list("8.8.8.8\n", "::1\xff", "8.8.8.8\xff", strrep("a", 10001),
+        paste0("2606:4700:4700::1111%", strrep("a", 10001)))
+    script(list(status = 200, body = answer_body("8.8.8.8")))
+    client <- test_client(retries = 0)
+    for (text in c(section$texts, own)) {
+        e <- tryCatch(client$lookup(text), error = function(e) e, warning = function(w) w)
+        label <- encodeString(substr(iconv(text, "UTF-8", "ASCII", sub = "byte"), 1, 60), quote = "'")
+        expect_true(inherits(e, "internetdata_bad_request"), label = paste(label, "refused"))
+        if (!inherits(e, "internetdata_bad_request")) next
+        expect_identical(e$retryable, section$expect$retryable, label = label)
+        expect_identical(e$status, NA_integer_, label = label)
+        expect_true(startsWith(conditionMessage(e), section$expect$messageStarts), label = label)
+        expect_true(grepl("lookup_asn", conditionMessage(e), fixed = TRUE) &&
+            grepl("lookup_domain", conditionMessage(e), fixed = TRUE), label = label)
+        if (validUTF8(text) && nchar(trimws(text)) >= 3) {
+            expect_false(grepl(text, conditionMessage(e), fixed = TRUE), label = label)
+        }
+    }
+    expect_length(served(), section$expect$requests)
+})
+
+test_that("every address the corpus holds is still looked up", {
+    all <- corpus()
+    # The isBogon claims that are false because the text is no address at all, so they are refused.
+    junk <- c("10.0.0.1%eth0", "0x0a.0.0.1", "1e1.0.0.1", " 10.0.0.1", "10.0.0.1\n", "::1:", ":1::2",
+        "10.1", "9009")
+    ips <- unique(c(
+        vapply(all$isBogon, function(case) case$ip, ""),
+        vapply(all$ipv4Mapped, function(case) case$ip, ""),
+        unlist(lapply(all$ipv6Spellings, function(group) group$ips)),
+        vapply(Filter(function(case) case$call == "lookup", all$lookup), function(case) case$target, "")
+    ))
+    expect_true(all(junk %in% ips))
+    expect_gt(length(ips), 30)
+    script(list(status = 200, body = answer_body("8.8.8.8")))
+    client <- test_client(retries = 0, cache_size = 0)
+    for (ip in ips) {
+        e <- caught(client$lookup(ip))
+        expect_identical(e$kind, if (ip %in% junk) "bad_request", label = encodeString(ip, quote = "'"))
+    }
+})
+
 test_that("an IPv4-mapped address is judged, sent and cached as the address it carries", {
     for (case in corpus()$ipv4Mapped) {
         expect_identical(is_bogon(case$ip), case$expect, label = case$ip)

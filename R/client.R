@@ -28,6 +28,11 @@ internetdata_client <- function(api_key = NULL, base_url = NULL, timeout = 30, r
             if (is_bogon(address)) {
                 return(bogon_result(address))
             }
+            # The address is a path of its own on the API, which answers an AS, a domain and
+            # "myip" there too, so text that is no address is never sent.
+            if (!is_address(address)) {
+                refuse(not_an_address)
+            }
             cached <- state$cache$get(address)
             if (!is.null(cached)) {
                 return(cached)
@@ -266,6 +271,9 @@ bogon_result <- function(ip) {
         )
     )
 }
+
+# The text itself is never in the message, since a visitor may have written it.
+not_an_address <- "not an IP address: look up an AS with lookup_asn, and a domain with lookup_domain"
 
 check_ip <- function(ip, method) {
     if (!is.character(ip) || length(ip) != 1 || is.na(ip)) {

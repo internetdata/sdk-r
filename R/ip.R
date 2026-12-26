@@ -65,10 +65,26 @@ parse_ipv6 <- function(s) {
 }
 
 parse_ip <- function(s) {
-    if (!is.character(s) || length(s) != 1 || is.na(s)) {
+    # sub() stops, and grepl() warns, on bytes their encoding cannot read.
+    if (!is.character(s) || length(s) != 1 || is.na(s) || !validEnc(s)) {
         return(NULL)
     }
     if (grepl(":", s, fixed = TRUE)) parse_ipv6(s) else parse_ipv4(s)
+}
+
+# The cache is keyed by R variable names, which stop at this many bytes.
+longest_name <- 10000
+
+# Whether `s` can be sent and cached: not empty, in bytes jsonlite can write, and no longer than a
+# name once in the session's encoding, where latin1 text can double.
+can_send <- function(s) {
+    !is.na(s) && nzchar(s) && validEnc(s) && Encoding(s) != "bytes" &&
+        nchar(enc2native(s), "bytes") <= longest_name
+}
+
+# Whether `s` is an address a lookup can send.
+is_address <- function(s) {
+    can_send(s) && !is.null(parse_ip(s))
 }
 
 # Whether 16 bytes are an IPv4-mapped address (::ffff:a.b.c.d).
@@ -108,6 +124,9 @@ ipv6_text <- function(bytes) {
 # and one cache entry. A bogon keeps its own text, which its local answer carries, bar an
 # IPv4-mapped one with no zone, and so do a zoned address and what is no address.
 carried_ip <- function(s) {
+    if (!validEnc(s)) {
+        return(s)
+    }
     zoned <- grepl("%", s, fixed = TRUE)
     if (zoned && is_bogon(s)) {
         return(s)
