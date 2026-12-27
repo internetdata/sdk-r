@@ -34,7 +34,8 @@ is refused as \code{bad_request}, with nothing sent: an AS is \code{lookup_asn}'
 list, one entry per distinct address, in input order. \code{ips} is a character vector or a list. An
 address that failed holds its \code{internetdata_error} rather than failing the batch. So does an
 empty string, \code{NA} or a value that is no string, which is not sent; a value that is no string is
-under \code{NA}. Any number of addresses is sent in chunks of 1000.}
+under \code{NA}. Any number of addresses is sent in chunks of up to 1000 addresses and 512 KB, so a
+very long line never fails the others.}
 \item{\code{lookup_asn(asn, timeout = NULL, retries = NULL)}}{What the API knows about one
 autonomous system, by its number: its registration on every plan, and on a paid plan more, by what
 the plan includes: its Whois record, prefixes, rank and neighbors. Sent as given and not cached.}

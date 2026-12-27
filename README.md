@@ -81,7 +81,7 @@ answers <- client$lookup_batch(c("1.1.1.1", "8.8.8.8", "10.0.0.1"))
 answers[["8.8.8.8"]]$asn$name
 ```
 
-The result is a named list with one entry per distinct address. An address that failed holds its error rather than failing the batch, a `quota_exceeded` one if the API refused it for a spent quota. The batch endpoint needs a paid plan, and any number of addresses is sent in chunks of 1000, up to `concurrency` (8) at once.
+The result is a named list with one entry per distinct address. An address that failed holds its error rather than failing the batch, a `quota_exceeded` one if the API refused it for a spent quota. The batch endpoint needs a paid plan, and any number of addresses is sent in chunks of up to 1000 addresses and 512 KB, up to `concurrency` (8) at once, so a very long line never fails the others.
 
 ### Caching
 
