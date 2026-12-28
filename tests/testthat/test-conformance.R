@@ -383,16 +383,37 @@ test_that("a line that outgrows a name only in the session's encoding does not f
     expect_true(answers[[1]]$is_bogon)
 })
 
-test_that("the entitlement hands back the plan's name, and a tier it was not built with, as served", {
-    cases <- Filter(function(case) case$call == "myEntitlement", corpus()$vocabulary$cases)
-    expect_gt(length(cases), 0)
+test_that("a value no list holds, a tier or a proxy's match, is handed back as served", {
+    cases <- Filter(function(case) case$call %in% c("myEntitlement", "lookup"), corpus()$vocabulary$cases)
+    expect_setequal(vapply(cases, function(case) case$call, ""), c("myEntitlement", "lookup"))
     for (case in cases) {
         script(list(status = 200, body = case$answer))
-        answer <- test_client()$my_entitlement()
+        answer <- switch(case$call,
+            myEntitlement = test_client()$my_entitlement(),
+            lookup = test_client()$lookup(case$target))
         for (path in names(case$expect)) {
             value <- answer
             for (step in strsplit(path, ".", fixed = TRUE)[[1]]) value <- value[[step]]
             expect_identical(value, case$expect[[path]], label = paste(case$name, path))
+        }
+    }
+})
+
+test_that("a proxy's match is read as served, and one that is null or no string is refused", {
+    paid <- Filter(function(case) case$name == "paid-every-detail", corpus()$lookup)[[1]]
+    script(list(status = 200, body = paid$body))
+    result <- test_client()$lookup(paid$target)
+    expect_identical(result$resproxy$match, "address")
+    expect_identical(result$mobproxy$match, "block")
+    expect_false("match" %in% names(result$dcproxy))
+    for (proxy in c("resproxy", "mobproxy")) {
+        for (wrong in list(NULL, 1L, TRUE, list("address"))) {
+            body <- paid$body
+            body[[proxy]]["match"] <- list(wrong)
+            script(list(status = 200, body = body))
+            e <- caught(test_client(retries = 0)$lookup(paid$target))
+            label <- paste(proxy, "match =", deparse(wrong))
+            expect_identical(e$kind, "server_error", label = label)
         }
     }
 })
