@@ -9,6 +9,7 @@ What each release changed for you, newest first. Each line is a commit's summary
 - Re-pin the spec to 2026.12.02: a bogon's answer carries reverse_ip ([`dee67ea`](https://github.com/internetdata/sdk-r/commit/dee67eac755e50177bdbfb9b8d82a5f6d63f15f5))
 - Read whether an address is an ISP proxy: is_ispproxy and ispproxy ([`e324992`](https://github.com/internetdata/sdk-r/commit/e324992f8ebc9a8091bc00cf4d711098240c6936))
 - Answer a reserved address with is_place FALSE and an empty place ([`8e07aee`](https://github.com/internetdata/sdk-r/commit/8e07aeef1ed7d7d49511d97120f3c0f6c61ae846))
+- Spec 2026.12.27.2: how a residential or mobile proxy matched ([`2403376`](https://github.com/internetdata/sdk-r/commit/2403376405862ce7ef300cbf9d8660eb14a7e02f))
 
 ### Fixes
 
