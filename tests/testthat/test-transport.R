@@ -16,6 +16,38 @@ test_that("every request names the SDK and sends the key only as a Bearer header
     }
 })
 
+test_that("a key is the only Authorization sent beside a login in the base URL", {
+    login <- sub("//", "//user:hunter2@", origin$url(), fixed = TRUE)
+    calls <- list(
+        function(client) client$lookup("8.8.8.8"),
+        function(client) client$lookup_batch(c("8.8.8.8", "1.1.1.1")),
+        function(client) client$my_ip(),
+        function(client) client$my_entitlement(),
+        function(client) client$lookup_asn(15169),
+        function(client) client$lookup_domain("example.com"))
+    # The Authorization of every request the six calls made of an API answering `answer`.
+    sent <- function(key, answer) {
+        script(answer)
+        client <- internetdata_client(api_key = key, base_url = login, retries = 0, cache_size = 0)
+        for (call in calls) caught(call(client))
+        lapply(served(), function(r) {
+            as.character(unlist(r$headers[grepl("^authorization", names(r$headers), ignore.case = TRUE)]))
+        })
+    }
+    refusal <- list(status = 400, body = list(error = "no"))
+    # A challenge is where curl would offer the login, which it holds back until asked.
+    challenge <- list(status = 401, headers = list(`WWW-Authenticate` = "Basic realm=\"api\""),
+        body = list(error = "no"))
+    for (answer in list(refusal, challenge)) {
+        requests <- sent("key-1", answer)
+        expect_gte(length(requests), length(calls))
+        for (authorization in requests) expect_identical(authorization, "Bearer key-1")
+    }
+    # Without a key the login still answers the challenge.
+    basic <- paste("Basic", jsonlite::base64_enc(charToRaw("user:hunter2")))
+    expect_true(basic %in% unlist(sent(NULL, challenge)))
+})
+
 test_that("a key holding a control character is refused where it is set", {
     for (key in c("key\r\nX-Injected: 1", "key\x01", "a\177b")) {
         expect_s3_class(caught(test_client(api_key = key)), "internetdata_bad_request")
