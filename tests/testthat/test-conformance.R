@@ -417,3 +417,22 @@ test_that("a proxy's match is read as served, and one that is null or no string 
         }
     }
 })
+
+test_that("a base URL whose password ends the host early is refused, and a whole one builds", {
+    cases <- corpus()$baseUrlLogin
+    for (url in cases$refused) {
+        e <- caught(internetdata_client(api_key = "k", base_url = url))
+        expect_s3_class(e, "internetdata_bad_request")
+        for (part in c("alice", "123", "456", "12/3", "api.internetdata.io")) {
+            expect_false(grepl(part, conditionMessage(e), fixed = TRUE), info = url)
+        }
+    }
+    for (url in c(unlist(cases$accepted), "https://proxy.example.test/v1/@edge")) {
+        expect_s3_class(internetdata_client(base_url = url), "internetdata_client")
+    }
+    for (url in c("alice:123/456@host.test", "https://proxy.example.test/@edge",
+        "https://proxy.example.test/v1/a@b", "https://proxy.example.test/v1/@a@b",
+        "https://user:pw@proxy.example.test/v1?to=@x")) {
+        expect_s3_class(caught(internetdata_client(base_url = url)), "internetdata_bad_request")
+    }
+})
