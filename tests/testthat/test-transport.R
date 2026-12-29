@@ -403,3 +403,16 @@ test_that("answers are cached per client and errors never are", {
     client$lookup("8.8.8.8")
     expect_length(served(), 3)
 })
+
+test_that("printing a client shows neither a login in its base URL nor its key", {
+    for (url in c("https://user:hunter2@proxy.example.test/v1", "http://hunter2@127.0.0.1:9",
+        "HTTPS://user:hun@hunter2@proxy.example.test", "user:hunter2@proxy.example.test")) {
+        client <- internetdata_client(api_key = "sk_hidden", base_url = url)
+        out <- paste(capture.output(print(client)), collapse = "\n")
+        expect_false(grepl("hunter2|hun@|sk_hidden|@", out), info = url)
+        expect_match(out, "(with an API key)", fixed = TRUE)
+    }
+    expect_output(print(internetdata_client(base_url = "https://user:pw@proxy.example.test/v1/@edge")),
+        "<internetdata_client> https://proxy.example.test/v1/@edge (no API key)", fixed = TRUE)
+})
+
