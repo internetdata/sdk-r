@@ -148,7 +148,8 @@ test_that("every address the corpus holds is still looked up", {
     all <- corpus()
     # The isBogon claims that are false because the text is no address at all, so they are refused.
     junk <- c("10.0.0.1%eth0", "0x0a.0.0.1", "1e1.0.0.1", " 10.0.0.1", "10.0.0.1\n", "::1:", ":1::2",
-        "10.1", "9009")
+        "10.1", "9009", "010.0.0.1", "::ffff:010.0.0.1", "\uff11\uff10.0.0.1", "+10.0.0.1", "10.0.0.01e0",
+        "1.2.3")
     ips <- unique(c(
         vapply(all$isBogon, function(case) case$ip, ""),
         vapply(all$ipv4Mapped, function(case) case$ip, ""),
