@@ -412,7 +412,7 @@ test_that("printing a client shows neither a login in its base URL nor its key",
         expect_false(grepl("hunter2|hun@|sk_hidden|@", out), info = url)
         expect_match(out, "(with an API key)", fixed = TRUE)
     }
-    expect_output(print(internetdata_client(base_url = "https://user:pw@proxy.example.test/v1/@edge")),
-        "<internetdata_client> https://proxy.example.test/v1/@edge (no API key)", fixed = TRUE)
+    expect_output(print(internetdata_client(base_url = "https://user:pw@proxy.example.test/v1/%40edge")),
+        "<internetdata_client> https://proxy.example.test/v1/%40edge (no API key)", fixed = TRUE)
 })
 

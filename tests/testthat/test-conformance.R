@@ -423,16 +423,31 @@ test_that("a base URL whose password ends the host early is refused, and a whole
     for (url in cases$refused) {
         e <- caught(internetdata_client(api_key = "k", base_url = url))
         expect_s3_class(e, "internetdata_bad_request")
-        for (part in c("alice", "123", "456", "12/3", "api.internetdata.io")) {
+        for (part in c("alice", "123", "456", "12/3", "gateway", "localhost", "api.internetdata.io")) {
             expect_false(grepl(part, conditionMessage(e), fixed = TRUE), info = url)
         }
+        expect_match(conditionMessage(e), "write a literal @ as %40", fixed = TRUE)
     }
-    for (url in c(unlist(cases$accepted), "https://proxy.example.test/v1/@edge")) {
+    for (url in c(unlist(cases$accepted), "https://proxy.example.test/v1/%40edge",
+        "https://user:p%40ss@proxy.example.test/", "user:hunter2@proxy.example.test")) {
         expect_s3_class(internetdata_client(base_url = url), "internetdata_client")
     }
-    for (url in c("alice:123/456@host.test", "https://proxy.example.test/@edge",
+})
+
+# No path is exempt: whatever its shape, one holding an @ can be the tail of such a password.
+test_that("every @ past a base URL's host is refused, in words that hold no part of it", {
+    for (url in c("alice:123/456@host.test", "https://proxy.example.test/v1/@edge",
+        "https://proxy.example.test/@edge", "https://proxy.example.test/@v1",
         "https://proxy.example.test/v1/a@b", "https://proxy.example.test/v1/@a@b",
-        "https://user:pw@proxy.example.test/v1?to=@x")) {
-        expect_s3_class(caught(internetdata_client(base_url = url)), "internetdata_bad_request")
+        "https://proxy.example.test/v1@", "https://proxy.example.test//@edge",
+        "https://user:pw@proxy.example.test/v1?to=@x", "https://proxy.example.test/v1#@x",
+        "https://alice://s3cret@proxy.example.test", "https://alice:/s3cret@proxy.example.test",
+        "https://ali/ce:s3cret@proxy.example.test", "https://alice:s@3/cret@proxy.example.test",
+        "https://alice:s3 cret/x@proxy.example.test", "https://alice:12\ns3/@proxy.example.test",
+        "http:/alice:12/s3cret@proxy.example.test", "http:\\\\alice:12/s3cret@proxy.example.test")) {
+        e <- caught(internetdata_client(api_key = "k", base_url = url))
+        expect_s3_class(e, "internetdata_bad_request")
+        expect_match(conditionMessage(e), "write a literal @ as %40", fixed = TRUE)
+        expect_false(grepl("s3cret|proxy\\.example", conditionMessage(e)), info = url)
     }
 })

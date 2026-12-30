@@ -130,25 +130,17 @@ clean_base_url <- function(base_url) {
         refuse("internetdata_client: base_url must be one non-empty string")
     }
     if (splits_login(base_url)) {
-        refuse(paste0("internetdata_client: base_url holds an @ past its host: in a password write /, ? ",
-            "and # as %2F, %3F and %23, and in a path write @ as %40"))
+        refuse(paste0("internetdata_client: base_url holds an @ past its host: write a literal @ as %40, ",
+            "and in a password write /, ? and # as %2F, %3F and %23"))
     }
     sub("/+$", "", base_url)
 }
 
 # A password holding a raw /, ? or # ends the host early: https://alice:123/456@host names the host
-# alice and port 123, and the key would go there. An @ past the host is taken only where it opens a
-# later path segment that could name no host, as in /v1/@edge.
+# alice and port 123, and the key would go there. A path holding an @ can be such a password's tail
+# whatever its shape, so none is taken.
 splits_login <- function(url) {
-    past <- sub("^([A-Za-z][A-Za-z0-9+.-]*://)?[^/?#]*", "", url)
-    path <- sub("[?#].*$", "", past)
-    if (grepl("@", substring(past, nchar(path) + 1), fixed = TRUE)) {
-        return(TRUE)
-    }
-    segments <- strsplit(path, "/", fixed = TRUE)[[1]]
-    # The path begins with its slash, so its first segment is the second element.
-    at <- grep("@", segments, fixed = TRUE)
-    any(at == 2 | !grepl("^@[^@.:]*$", segments[at]))
+    grepl("@", sub("^([A-Za-z][A-Za-z0-9+.-]*://)?[^/?#]*", "", url), fixed = TRUE)
 }
 
 # A timeout no attempt can meet is refused where it is set: negative, NaN, infinite, not a number,
