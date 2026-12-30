@@ -21,6 +21,7 @@ What each release changed for you, newest first. Each line is a commit's summary
 - Read an IPv6 address ending in a single colon, such as `::1:`, as no address ([`cf69d33`](https://github.com/internetdata/sdk-r/commit/cf69d33b58e75e6006ab3db0e4d4b013ddcda682))
 - Printing a client leaves out a login in its base URL ([`cced8a4`](https://github.com/internetdata/sdk-r/commit/cced8a4cea12f7ff61f1bed645c08ce2eb53bef5))
 - Refuse a base URL whose password holds a raw /, ? or # ([`083f350`](https://github.com/internetdata/sdk-r/commit/083f350303a60773f7c9f599b3336157149d4996))
+- Refuse every @ past the base URL's host ([`e64d44f`](https://github.com/internetdata/sdk-r/commit/e64d44fa81752f2852d04136aa3248ff9760b501))
 
 ## 1.0.0 - 2026-11-19
 
